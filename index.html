@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#059669" />
+  <title>Arsip Tawasul</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-soft: #ecfdf5;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #b91c1c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg); color: var(--text); overflow-x: hidden;
+    }
+    body {
+      min-height: 100vh; min-height: 100dvh;
+      display: flex; flex-direction: column;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .hidden { display: none !important; }
+
+    header {
+      height: 56px; background: var(--card); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; gap: 8px; position: sticky; top: 0; z-index: 20; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-badge {
+      width: 32px; height: 32px; border-radius: 9px; background: var(--primary);
+      color: #fff; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    button, input, textarea, select { font-family: inherit; }
+    .btn {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 9px; padding: 7px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      white-space: nowrap; touch-action: manipulation; user-select: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-soft { background: var(--primary-soft); border-color: #a7f3d0; color: var(--primary-dark); }
+    .btn-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .btn-dark { background: #000000; border-color: #000000; color: #ffffff; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; font-size: 16px; font-weight: 700; }
+
+    .control-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 2px 4px;
+    }
+    .btn-round {
+      width: 28px; height: 28px; border-radius: 999px; padding: 0;
+      font-size: 15px; font-weight: 700; line-height: 1;
+    }
+    .pill-label {
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      padding: 0 4px; user-select: none; white-space: nowrap;
+    }
+
+    .page-tabs {
+      display: flex; align-items: center; gap: 6px; overflow-x: auto;
+      padding: 8px 12px; background: #f1f5f9; border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .page-tab {
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; touch-action: manipulation;
+    }
+    .page-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .workspace {
+      flex: 1; display: flex; flex-direction: column; min-height: 0;
+      width: 100%; max-width: 960px; margin: 0 auto; padding: 12px; gap: 10px;
+    }
+    .sub-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; flex-shrink: 0; }
+    .sub-meta { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pill {
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary-dark); white-space: nowrap;
+    }
+    .counter { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .text-card {
+      flex: 1; min-height: 0; background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .editor-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 12px; border-bottom: 1px solid var(--border); background: #f8fafc; flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .editor-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px; }
+    .rich-view { width: 100%; min-height: 100%; line-height: 1.7; word-break: break-word; }
+    .rich-view ul.auto-list, .rich-view ol.auto-list { margin: 0; padding-left: 26px; }
+    .rich-view ul.auto-list li, .rich-view ol.auto-list li { margin-bottom: 8px; }
+    .rich-editor {
+      width: 100%; height: 100%; min-height: 260px; border: none; outline: none; resize: none;
+      background: transparent; line-height: 1.7; color: var(--text);
+    }
+
+    .bottom-nav {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; flex-shrink: 0;
+    }
+    .bottom-nav .btn { padding: 12px 14px; font-size: 14px; font-weight: 700; border-radius: 12px; }
+    .bottom-center { font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 40; }
+    .drawer {
+      position: fixed; top: 0; right: 0; height: 100%; width: 100%; max-width: 420px;
+      background: var(--card); z-index: 50; display: flex; flex-direction: column;
+      box-shadow: -8px 0 28px rgba(15, 23, 42, 0.18);
+      transform: translateX(100%); transition: transform 0.2s ease;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+    .field { width: 100%; border: 1px solid #cbd5e1; border-radius: 9px; padding: 9px 11px; font-size: 13px; outline: none; }
+    .field:focus { border-color: var(--primary); }
+    .page-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border: 1px solid var(--border); background: #f8fafc; border-radius: 10px; padding: 9px 11px;
+    }
+    .page-row-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .page-row-title { font-size: 13px; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .page-row-meta { font-size: 11px; color: var(--muted); }
+    .warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: 12px; padding: 8px 10px; border-radius: 9px; }
+    .ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; padding: 8px 10px; border-radius: 9px; }
+    .backup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-badge">AT</div>
+      <div class="brand-title">Arsip Tawasul</div>
+    </div>
+    <button type="button" data-action="open-drawer" class="btn btn-soft">edit</button>
+  </header>
+
+  <nav id="pageTabs" class="page-tabs" aria-label="Daftar Halaman"></nav>
+
+  <main>
+    <section class="workspace">
+      <div class="sub-bar">
+        <div class="sub-meta">
+          <span id="activePageBadge" class="pill">Halaman 1</span>
+          <span id="subPageIndicator" class="counter">Sub 1 / 1</span>
+        </div>
+        <button id="btnToggleEditSub" type="button" data-action="toggle-edit-sub" class="btn btn-soft">edit</button>
+      </div>
+
+      <div class="text-card">
+        <div id="editorToolbar" class="editor-toolbar hidden">
+          <div class="toolbar">
+            <div class="control-pill" aria-label="Sub Halaman">
+              <button id="btnDeleteSubPage" type="button" data-action="delete-sub" class="btn btn-round btn-danger">-</button>
+              <span class="pill-label">halaman</span>
+              <button type="button" data-action="add-sub" class="btn btn-round btn-primary">+</button>
+            </div>
+            <div class="control-pill" aria-label="Ukuran Font">
+              <button id="btnFontDown" type="button" data-action="font-down" class="btn btn-round">-</button>
+              <span class="pill-label">font size</span>
+              <button id="btnFontUp" type="button" data-action="font-up" class="btn btn-round">+</button>
+            </div>
+          </div>
+          <span id="fontSizeLabel" class="counter">19px</span>
+        </div>
+
+        <div id="editorScroll" class="editor-scroll">
+          <div id="subRichView" class="rich-view"></div>
+          <textarea id="subRawEditor" class="rich-editor hidden" placeholder="Ketik atau paste teks sub halaman di sini..."></textarea>
+        </div>
+      </div>
+
+      <div class="bottom-nav">
+        <button id="btnSubBack" type="button" data-action="sub-back" class="btn btn-dark">&lt;&lt; Back</button>
+        <div id="subBottomCounter" class="bottom-center">1 / 1</div>
+        <button id="btnSubNext" type="button" data-action="sub-next" class="btn btn-primary">Next &gt;&gt;</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="drawerOverlay" data-action="close-drawer" class="overlay hidden"></div>
+  <aside id="pagesDrawer" class="drawer">
+    <div class="drawer-head">
+      <strong style="font-size:15px">Edit Halaman Utama</strong>
+      <button type="button" data-action="close-drawer" class="btn btn-icon">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="box" style="align-items:center">
+        <div class="control-pill" aria-label="Tambah atau Hapus Halaman Utama">
+          <button id="btnMenuDeletePage" type="button" data-action="delete-page" class="btn btn-round btn-danger">-</button>
+          <span class="pill-label" style="font-size:12px;padding:0 10px">halaman</span>
+          <button type="button" data-action="show-new-page" class="btn btn-round btn-primary">+</button>
+        </div>
+        <div id="drawerWarning" class="warn hidden" style="width:100%"></div>
+      </div>
+
+      <div id="newPageBox" class="box hidden">
+        <strong style="font-size:13px">Tambah Halaman Baru</strong>
+        <input id="newPageNameInput" type="text" class="field" placeholder="Nama halaman (contoh: Doa / Wali Songo)" />
+        <div style="display:flex;gap:8px">
+          <button type="button" data-action="create-page" class="btn btn-primary" style="flex:1">Simpan</button>
+          <button type="button" data-action="cancel-new-page" class="btn" style="flex:1">Batal</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <strong style="font-size:13px">Edit Nama Halaman Aktif</strong>
+        <input id="renamePageInput" type="text" class="field" placeholder="Nama baru halaman" />
+        <button type="button" data-action="rename-page" class="btn btn-primary">Simpan Nama</button>
+      </div>
+
+      <div class="box">
+        <strong style="font-size:13px">Susun Ulang Halaman (Rearrange)</strong>
+        <div style="font-size:11px;color:var(--muted)">Gunakan tombol ↑ / ↓ untuk memindahkan urutan halaman utama.</div>
+        <div id="pagesList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div class="box">
+        <strong style="font-size:13px">Database Eksternal (data.js)</strong>
+        <div style="font-size:11px;color:var(--muted)">Aplikasi otomatis membaca <b>data.js</b> di folder yang sama. Jika Anda mengedit teks di HP, klik <b>Download data.js Baru</b> untuk memperbarui file database yang dibagikan.</div>
+        <div class="backup-grid">
+          <button type="button" data-action="export-file" class="btn btn-primary">Download data.js Baru</button>
+          <button type="button" data-action="reset-to-file" class="btn btn-soft">Muat Ulang dari data.js</button>
+        </div>
+        <button type="button" data-action="copy-backup" class="btn">Salin Teks Cadangan (JSON)</button>
+        <textarea id="backupTextArea" rows="3" class="field" placeholder="Tempel teks JSON atau data.js di sini jika ingin memulihkan manual..."></textarea>
+        <button type="button" data-action="restore-from-text" class="btn">Pulihkan dari Teks</button>
+        <div id="backupStatus" class="ok hidden"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Database eksternal terpisah -->
+  <script src="data.js"></script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'arsipTawasul_pages_v20';
+      const NL = String.fromCharCode(10);
+      const CR = String.fromCharCode(13);
+
+      const mem = {};
+      function getRaw(k) {
+        try {
+          if (window.localStorage) {
+            const v = window.localStorage.getItem(k);
+            if (v !== null && v !== undefined) return v;
+          }
+        } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null;
+      }
+      function setRaw(k, v) {
+        mem[k] = String(v);
+        try {
+          if (window.localStorage) window.localStorage.setItem(k, String(v));
+        } catch (e) {}
+      }
+      function removeRaw(k) {
+        delete mem[k];
+        try {
+          if (window.localStorage) window.localStorage.removeItem(k);
+        } catch (e) {}
+      }
+
+      function $(id) { return document.getElementById(id); }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function normalizeLineBreaks(str) {
+        return String(str || '').split(CR + NL).join(NL).split(CR).join(NL);
+      }
+
+      function formatTextWithAutoLists(rawText) {
+        const lines = normalizeLineBreaks(rawText).split(NL);
+        const bulletRegex = /^\s*(?:[-*•▪◦])\s+(.*)$/;
+        const numberRegex = /^\s*\d+[.)\-]\s+(.*)$/;
+        const out = [];
+        let listType = null;
+
+        function closeList() {
+          if (listType === 'ul') out.push('</ul>');
+          if (listType === 'ol') out.push('</ol>');
+          listType = null;
+        }
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const bMatch = line.match(bulletRegex);
+          const nMatch = line.match(numberRegex);
+          if (bMatch) {
+            if (listType !== 'ul') { closeList(); out.push('<ul class="auto-list">'); listType = 'ul'; }
+            out.push('<li>' + escapeHtml(bMatch[1].trim()) + '</li>');
+          } else if (nMatch) {
+            if (listType !== 'ol') { closeList(); out.push('<ol class="auto-list">'); listType = 'ol'; }
+            out.push('<li>' + escapeHtml(nMatch[1].trim()) + '</li>');
+          } else {
+            closeList();
+            out.push(line.trim() === '' ? '<br>' : '<div>' + escapeHtml(line) + '</div>');
+          }
+        }
+        closeList();
+        return out.join('');
+      }
+
+      function cloneObj(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadExternalData() {
+        if (window.ARSIP_TAWASUL_DATA && Array.isArray(window.ARSIP_TAWASUL_DATA.pages) && window.ARSIP_TAWASUL_DATA.pages.length) {
+          return cloneObj(window.ARSIP_TAWASUL_DATA);
+        }
+        return null;
+      }
+
+      function fallbackEmptyData() {
+        return {
+          activePageId: 'page-pembuka',
+          fontSize: 19,
+          pages: [
+            {
+              id: 'page-pembuka',
+              name: 'Pembuka',
+              activeSubIndex: 0,
+              subPages: [
+                {
+                  id: 'sub-1',
+                  rawText: 'File data.js belum ditemukan di folder yang sama dengan index.html.' + NL + NL + 'Pastikan index.html dan data.js berada dalam satu folder.'
+                }
+              ]
+            }
+          ]
+        };
+      }
+
+      let appData = null;
+      try {
+        const raw = getRaw(STORAGE_KEY);
+        if (raw) appData = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!appData || !Array.isArray(appData.pages) || !appData.pages.length) {
+        appData = loadExternalData() || fallbackEmptyData();
+      }
+      if (typeof appData.fontSize !== 'number' || Number.isNaN(appData.fontSize)) appData.fontSize = 19;
+      appData.pages.forEach(p => {
+        p.activeSubIndex = 0;
+        if (!Array.isArray(p.subPages) || !p.subPages.length) p.subPages = [{ id: 'sub-' + Date.now(), rawText: '' }];
+      });
+
+      let isEditingSub = false;
+
+      function saveData() { setRaw(STORAGE_KEY, JSON.stringify(appData)); }
+
+      function showBackupStatus(msg, isError) {
+        const el = $('backupStatus');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = isError ? 'warn' : 'ok';
+        el.classList.remove('hidden');
+      }
+
+      function applyImportedData(parsed) {
+        if (!parsed || !Array.isArray(parsed.pages) || !parsed.pages.length) {
+          showBackupStatus('Format data tidak valid.', true);
+          return false;
+        }
+        const normalizedPages = parsed.pages.map((p, idx) => ({
+          id: typeof p.id === 'string' && p.id ? p.id : ('page-' + Date.now() + '-' + idx),
+          name: typeof p.name === 'string' && p.name.trim() ? p.name.trim() : ('Halaman ' + (idx + 1)),
+          activeSubIndex: 0,
+          subPages: (Array.isArray(p.subPages) && p.subPages.length)
+            ? p.subPages.map((s, sIdx) => ({
+                id: typeof s.id === 'string' && s.id ? s.id : ('sub-' + Date.now() + '-' + sIdx),
+                rawText: typeof s.rawText === 'string' ? s.rawText : ''
+              }))
+            : [{ id: 'sub-' + Date.now() + '-' + idx, rawText: '' }]
+        }));
+        appData = {
+          activePageId: normalizedPages[0].id,
+          fontSize: (typeof parsed.fontSize === 'number' && !Number.isNaN(parsed.fontSize))
+            ? Math.max(12, Math.min(48, parsed.fontSize))
+            : 19,
+          pages: normalizedPages
+        };
+        isEditingSub = false;
+        saveData();
+        renderAll();
+        scrollSubToTop();
+        showBackupStatus('Data berhasil dimuat (' + normalizedPages.length + ' halaman).', false);
+        return true;
+      }
+
+      function getActivePage() {
+        let p = appData.pages.find(x => x.id === appData.activePageId);
+        if (!p) { p = appData.pages[0]; appData.activePageId = p.id; }
+        if (!Array.isArray(p.subPages) || !p.subPages.length) p.subPages = [{ id: 'sub-' + Date.now(), rawText: '' }];
+        p.activeSubIndex = Math.max(0, Math.min(p.activeSubIndex || 0, p.subPages.length - 1));
+        return p;
+      }
+
+      function getActiveSub(page) {
+        const sub = page.subPages[page.activeSubIndex];
+        if (typeof sub.rawText !== 'string') sub.rawText = '';
+        return sub;
+      }
+
+      function scrollSubToTop() {
+        const sc = $('editorScroll');
+        if (sc) sc.scrollTop = 0;
+        const ta = $('subRawEditor');
+        if (ta) ta.scrollTop = 0;
+      }
+
+      function selectMainPage(pageId) {
+        appData.activePageId = pageId;
+        getActivePage().activeSubIndex = 0;
+        isEditingSub = false;
+        saveData();
+        renderAll();
+        scrollSubToTop();
+      }
+
+      function renderTabs() {
+        const tabs = $('pageTabs');
+        tabs.innerHTML = '';
+        appData.pages.forEach(p => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = p.name || 'Halaman';
+          btn.setAttribute('data-action', 'select-page');
+          btn.setAttribute('data-page-id', p.id);
+          btn.className = 'page-tab' + (p.id === appData.activePageId ? ' active' : '');
+          tabs.appendChild(btn);
+        });
+      }
+
+      function renderWorkspace() {
+        const page = getActivePage();
+        const sub = getActiveSub(page);
+        const totalSub = page.subPages.length;
+        const idx = page.activeSubIndex;
+        const fontSize = appData.fontSize;
+
+        $('activePageBadge').textContent = page.name || 'Halaman';
+        $('subPageIndicator').textContent = 'Sub ' + (idx + 1) + ' / ' + totalSub;
+        $('subBottomCounter').textContent = (idx + 1) + ' / ' + totalSub;
+        $('fontSizeLabel').textContent = fontSize + 'px';
+
+        $('btnMenuDeletePage').disabled = appData.pages.length <= 1;
+        $('btnDeleteSubPage').disabled = totalSub <= 1;
+        $('btnFontDown').disabled = fontSize <= 12;
+        $('btnFontUp').disabled = fontSize >= 48;
+        $('btnSubBack').disabled = idx === 0;
+        $('btnSubNext').disabled = idx >= totalSub - 1;
+
+        const editorToolbar = $('editorToolbar');
+        const richView = $('subRichView');
+        const rawEditor = $('subRawEditor');
+
+        richView.style.fontSize = fontSize + 'px';
+        rawEditor.style.fontSize = fontSize + 'px';
+
+        if (isEditingSub) {
+          editorToolbar.classList.remove('hidden');
+          richView.classList.add('hidden');
+          rawEditor.classList.remove('hidden');
+          rawEditor.value = sub.rawText;
+          $('btnToggleEditSub').textContent = 'selesai';
+          $('btnToggleEditSub').classList.add('btn-primary');
+          $('btnToggleEditSub').classList.remove('btn-soft');
+        } else {
+          editorToolbar.classList.add('hidden');
+          rawEditor.classList.add('hidden');
+          richView.classList.remove('hidden');
+          richView.innerHTML = formatTextWithAutoLists(sub.rawText);
+          $('btnToggleEditSub').textContent = 'edit';
+          $('btnToggleEditSub').classList.remove('btn-primary');
+          $('btnToggleEditSub').classList.add('btn-soft');
+        }
+      }
+
+      function renderDrawerList() {
+        const page = getActivePage();
+        $('renamePageInput').value = page.name || '';
+        $('btnMenuDeletePage').disabled = appData.pages.length <= 1;
+        const list = $('pagesList');
+        list.innerHTML = '';
+
+        appData.pages.forEach((p, idx) => {
+          const row = document.createElement('div');
+          row.className = 'page-row';
+
+          const info = document.createElement('div');
+          info.style.minWidth = '0';
+          info.style.flex = '1';
+          info.style.cursor = 'pointer';
+          info.setAttribute('data-action', 'select-page-close');
+          info.setAttribute('data-page-id', p.id);
+          info.innerHTML = '<div class="page-row-title">' + escapeHtml(p.name) + '</div><div class="page-row-meta">' + ((p.subPages || []).length) + ' sub halaman</div>';
+
+          const actions = document.createElement('div');
+          actions.className = 'page-row-actions';
+          actions.innerHTML =
+            '<button type="button" data-action="move-page" data-index="' + idx + '" data-dir="-1" class="btn btn-icon"' + (idx === 0 ? ' disabled' : '') + '>↑</button>' +
+            '<button type="button" data-action="move-page" data-index="' + idx + '" data-dir="1" class="btn btn-icon"' + (idx === appData.pages.length - 1 ? ' disabled' : '') + '>↓</button>';
+
+          row.appendChild(info);
+          row.appendChild(actions);
+          list.appendChild(row);
+        });
+      }
+
+      function renderAll() {
+        renderTabs();
+        renderWorkspace();
+        if ($('pagesDrawer').classList.contains('open')) renderDrawerList();
+      }
+
+      function closeDrawer() {
+        $('drawerOverlay').classList.add('hidden');
+        $('pagesDrawer').classList.remove('open');
+        $('newPageBox').classList.add('hidden');
+        $('drawerWarning').classList.add('hidden');
+      }
+
+      document.addEventListener('click', function (e) {
+        const target = e.target && e.target.closest ? e.target.closest('[data-action]') : null;
+        if (!target || target.disabled) return;
+
+        const action = target.getAttribute('data-action');
+
+        if (action === 'open-drawer') {
+          renderDrawerList();
+          $('newPageBox').classList.add('hidden');
+          $('drawerWarning').classList.add('hidden');
+          const bs = $('backupStatus');
+          if (bs) bs.classList.add('hidden');
+          $('drawerOverlay').classList.remove('hidden');
+          $('pagesDrawer').classList.add('open');
+        } else if (action === 'close-drawer') {
+          closeDrawer();
+        } else if (action === 'show-new-page') {
+          $('newPageBox').classList.remove('hidden');
+          $('drawerWarning').classList.add('hidden');
+          $('newPageNameInput').focus();
+        } else if (action === 'cancel-new-page') {
+          $('newPageBox').classList.add('hidden');
+          $('drawerWarning').classList.add('hidden');
+        } else if (action === 'create-page') {
+          const val = $('newPageNameInput').value.trim();
+          if (!val) {
+            $('drawerWarning').textContent = 'Masukkan nama halaman terlebih dahulu.';
+            $('drawerWarning').classList.remove('hidden');
+            return;
+          }
+          const id = 'page-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5);
+          appData.pages.push({ id, name: val, activeSubIndex: 0, subPages: [{ id: 'sub-' + Date.now(), rawText: '' }] });
+          appData.activePageId = id;
+          isEditingSub = true;
+          $('newPageNameInput').value = '';
+          saveData();
+          closeDrawer();
+          renderAll();
+          scrollSubToTop();
+        } else if (action === 'rename-page') {
+          const val = $('renamePageInput').value.trim();
+          if (!val) return;
+          getActivePage().name = val;
+          saveData();
+          renderAll();
+        } else if (action === 'delete-page') {
+          if (appData.pages.length <= 1) return;
+          const curId = getActivePage().id;
+          appData.pages = appData.pages.filter(p => p.id !== curId);
+          appData.activePageId = appData.pages[0].id;
+          appData.pages[0].activeSubIndex = 0;
+          isEditingSub = false;
+          saveData();
+          renderAll();
+          scrollSubToTop();
+        } else if (action === 'select-page') {
+          selectMainPage(target.getAttribute('data-page-id'));
+        } else if (action === 'select-page-close') {
+          closeDrawer();
+          selectMainPage(target.getAttribute('data-page-id'));
+        } else if (action === 'move-page') {
+          const idx = Number(target.getAttribute('data-index'));
+          const dir = Number(target.getAttribute('data-dir'));
+          const dest = idx + dir;
+          if (dest < 0 || dest >= appData.pages.length) return;
+          const tmp = appData.pages[idx];
+          appData.pages[idx] = appData.pages[dest];
+          appData.pages[dest] = tmp;
+          saveData();
+          renderAll();
+        } else if (action === 'toggle-edit-sub') {
+          const p = getActivePage();
+          const sub = getActiveSub(p);
+          if (isEditingSub) {
+            sub.rawText = $('subRawEditor').value;
+            isEditingSub = false;
+            saveData();
+          } else {
+            isEditingSub = true;
+          }
+          renderAll();
+          scrollSubToTop();
+          if (isEditingSub) $('subRawEditor').focus();
+        } else if (action === 'add-sub') {
+          const p = getActivePage();
+          if (isEditingSub) getActiveSub(p).rawText = $('subRawEditor').value;
+          p.subPages.push({ id: 'sub-' + Date.now(), rawText: '' });
+          p.activeSubIndex = p.subPages.length - 1;
+          isEditingSub = true;
+          saveData();
+          renderAll();
+          scrollSubToTop();
+          $('subRawEditor').focus();
+        } else if (action === 'delete-sub') {
+          const p = getActivePage();
+          if (p.subPages.length <= 1) return;
+          p.subPages.splice(p.activeSubIndex, 1);
+          p.activeSubIndex = Math.max(0, Math.min(p.activeSubIndex, p.subPages.length - 1));
+          saveData();
+          renderAll();
+          scrollSubToTop();
+        } else if (action === 'font-up') {
+          appData.fontSize = Math.min(48, appData.fontSize + 1);
+          saveData();
+          renderWorkspace();
+        } else if (action === 'font-down') {
+          appData.fontSize = Math.max(12, appData.fontSize - 1);
+          saveData();
+          renderWorkspace();
+        } else if (action === 'sub-back') {
+          const p = getActivePage();
+          if (isEditingSub) { getActiveSub(p).rawText = $('subRawEditor').value; isEditingSub = false; saveData(); }
+          if (p.activeSubIndex > 0) { p.activeSubIndex--; saveData(); renderAll(); scrollSubToTop(); }
+        } else if (action === 'sub-next') {
+          const p = getActivePage();
+          if (isEditingSub) { getActiveSub(p).rawText = $('subRawEditor').value; isEditingSub = false; saveData(); }
+          if (p.activeSubIndex < p.subPages.length - 1) { p.activeSubIndex++; saveData(); renderAll(); scrollSubToTop(); }
+        } else if (action === 'export-file') {
+          try {
+            const payload = 'window.ARSIP_TAWASUL_DATA = ' + JSON.stringify(appData, null, 2) + ';' + NL;
+            const blob = new Blob([payload], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.js';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showBackupStatus('File data.js baru dibuat. Timpa file data.js lama di folder aplikasi.', false);
+          } catch (err) {
+            showBackupStatus('Gagal membuat file unduhan. Gunakan tombol Salin Teks Cadangan.', true);
+          }
+        } else if (action === 'reset-to-file') {
+          const ext = loadExternalData();
+          if (!ext) {
+            showBackupStatus('File data.js tidak ditemukan di folder yang sama.', true);
+            return;
+          }
+          removeRaw(STORAGE_KEY);
+          appData = ext;
+          isEditingSub = false;
+          renderAll();
+          scrollSubToTop();
+          showBackupStatus('Berhasil memuat ulang data terbaru dari data.js.', false);
+        } else if (action === 'copy-backup') {
+          const payload = JSON.stringify(appData, null, 2);
+          $('backupTextArea').value = payload;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(payload).then(() => {
+              showBackupStatus('Teks cadangan JSON berhasil disalin.', false);
+            }).catch(() => {
+              $('backupTextArea').select();
+              showBackupStatus('Teks cadangan ditampilkan di kotak bawah, silakan salin manual.', false);
+            });
+          } else {
+            $('backupTextArea').select();
+            showBackupStatus('Teks cadangan ditampilkan di kotak bawah, silakan salin manual.', false);
+          }
+        } else if (action === 'restore-from-text') {
+          let raw = $('backupTextArea').value.trim();
+          if (!raw) {
+            showBackupStatus('Tempel teks JSON atau data.js terlebih dahulu.', true);
+            return;
+          }
+          raw = raw.replace(/^window\.ARSIP_TAWASUL_DATA\s*=\s*/, '').replace(/;\s*$/, '');
+          try {
+            applyImportedData(JSON.parse(raw));
+          } catch (err) {
+            showBackupStatus('Teks yang ditempel bukan format JSON / data.js yang valid.', true);
+          }
+        }
+      });
+
+      $('subRawEditor').addEventListener('input', function () {
+        getActiveSub(getActivePage()).rawText = $('subRawEditor').value;
+        saveData();
+      });
+
+      renderAll();
+      scrollSubToTop();
+    })();
+  </script>
+</body>
+</html>
